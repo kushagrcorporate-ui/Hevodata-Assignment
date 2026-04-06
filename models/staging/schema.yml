@@ -1,0 +1,58 @@
+version: 2
+
+sources:
+  - name: hevo
+    database: PC_HEVODATA_DB
+    schema: PUBLIC
+    description: "Raw tables loaded by Hevo from PostgreSQL via Logical Replication"
+    tables:
+      - name: RAW_CUSTOMERS
+        description: "Raw customer data from PostgreSQL source"
+      - name: RAW_ORDERS
+        description: "Raw orders data from PostgreSQL source"
+      - name: RAW_PAYMENTS
+        description: "Raw payments data from PostgreSQL source"
+
+models:
+  - name: stg_customers
+    description: "Cleaned and renamed customer records"
+    columns:
+      - name: customer_id
+        description: "Primary key — unique customer identifier"
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_orders
+    description: "Cleaned and renamed order records"
+    columns:
+      - name: order_id
+        description: "Primary key — unique order identifier"
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Foreign key to stg_customers"
+        tests:
+          - not_null
+      - name: status
+        description: "Order status"
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['placed', 'shipped', 'completed', 'returned', 'return_pending']
+
+  - name: stg_payments
+    description: "Cleaned and renamed payment records with amount converted to dollars"
+    columns:
+      - name: payment_id
+        description: "Primary key — unique payment identifier"
+        tests:
+          - unique
+          - not_null
+      - name: payment_method
+        description: "Payment method used"
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'coupon', 'bank_transfer', 'gift_card']
